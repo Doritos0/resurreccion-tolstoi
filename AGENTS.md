@@ -43,6 +43,8 @@ resureccion-tolstoi/
 │   └── google/                         # Traducciones generadas por modelos de Google
 ├── reviews/                            # Revisiones comparativas y observaciones por capítulo
 ├── aprobadas/                          # Traducciones finales aprobadas por capítulo
+├── scripts/
+│   └── build_book.py                   # Compilador incremental a PDF y EPUB editorial desde aprobadas/
 └── output/                             # Libro compilado incrementalmente (PDF y EPUB)
     ├── resurreccion-tolstoi.pdf
     └── resurreccion-tolstoi.epub
@@ -79,4 +81,4 @@ El repositorio utiliza dos ramas principales:
    - Cumplimiento del glosario (`rules/glosario.md`).
    - Conservación de repeticiones y estructura de Tolstói.
 5. **Aprobación (promoción a `aprobada`):** Una vez aprobada la versión definitiva en `aprobadas/pXX-cYY.md` y actualizado `progress.json`, se promueve/integra el capítulo aprobado a la rama `aprobada`.
-6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, se regeneran `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.
+6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, ejecutar `python scripts/build_book.py` para regenerar automáticamente `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.
