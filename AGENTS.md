@@ -9,18 +9,19 @@ Este proyecto tiene como objetivo producir una **traducción directa y literal d
 
 ## Principio rector de traducción
 
-> **El significado exacto y los tiempos/aspectos verbales están SIEMPRE por encima de la elegancia literaria.**
+> **Balance 85–90 % literalidad / 10–15 % naturalidad en español:** el significado exacto y los tiempos/aspectos verbales están SIEMPRE por encima de la elegancia literaria, evitando a la vez calcos sintácticos del ruso que suenen artificiales en español.
 
 Todo agente o colaborador que traduzca o revise capítulos debe respetar las reglas detalladas en:
-- [`rules/reglas-traduccion.md`](rules/reglas-traduccion.md) — Criterios de literalidad, tiempos verbales, sintaxis, notas y formato.
+- [`rules/reglas-traduccion.md`](rules/reglas-traduccion.md) — Criterios del balance 85–90 / 10–15, tiempos verbales, sintaxis, notas y formato.
 - [`rules/glosario.md`](rules/glosario.md) — Glosario obligatorio de términos clave en ruso y su traducción preferente.
 
 ### Reglas resumidas de máxima prioridad
 1. **No embellecer ni parafrasear:** Si Tolstói repite una palabra (recurso intencional y central en su estilo tardío), se conserva la repetición en español.
 2. **Respetar tiempos y aspectos verbales:** Mantener la distinción entre pasado imperfectivo (acción en curso/habitual) y perfectivo (acción puntual/concluida), así como los cambios deliberados al presente histórico.
-3. **No omitir ni suavizar:** La edición crítica del Tomo 32 incluye pasajes originalmente mutilados por la censura zarista (sobre la Iglesia, el Estado, los tribunales y las cárceles). Todo debe traducirse íntegramente y sin atenuaciones.
-4. **Glosario estricto:** Usar siempre las equivalencias definidas en `rules/glosario.md`.
-5. **Notas del traductor (`[N. del T.: ...]`):** Usarlas con moderación cuando un término jurídico, administrativo, religioso o modismo ruso requiera aclaración literal.
+3. **Naturalidad sobria sin calcos (10–15 %):** Suprimir pronombres sujeto redundantes del ruso (*ella... ella...*), evitar hipérbaton forzado o calcos como *sucedió así que* y reemplazar gerundios compuestos pesados (*habiendo + participio*) por construcciones españolas equivalentes (*tras + infinitivo*, *al + infinitivo*) que mantengan intacto el valor temporal.
+4. **No omitir ni suavizar:** La edición crítica del Tomo 32 incluye pasajes originalmente mutilados por la censura zarista (sobre la Iglesia, el Estado, los tribunales y las cárceles). Todo debe traducirse íntegramente y sin atenuaciones.
+5. **Glosario estricto:** Usar siempre las equivalencias definidas en `rules/glosario.md`.
+6. **Notas del traductor (`[N. del T.: ...]`):** Usarlas con moderación cuando un término jurídico, administrativo, religioso o modismo ruso requiera aclaración literal.
 
 ## Estructura del repositorio
 

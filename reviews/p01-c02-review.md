@@ -50,3 +50,6 @@ Se aprueba como base la traducción de **Google (`gemini-4-hydrogen high`)**, in
 1. Párrafo 11: eliminar el *Pero* inicial en `Приказчик же...` → `El dependiente, por su parte, que había prometido casarse...` (más fiel a la partícula rusa *же*).
 2. Párrafo 14: unificar la transliteración `Китаевой` → `Kitáieva` (en línea con `Máslova`, `Katiusha`).
 3. Párrafo 16: `с вечера и до рассвета` → `desde el anochecer y hasta el amanecer`, conservando la conjunción *и*.
+
+### Calibración de estilo (85–90 % literalidad / 10–15 % naturalidad)
+Tras cotejo de lectura en paralelo, se adoptó oficialmente el balance **85–90 % literalidad / 10–15 % naturalidad** en `rules/reglas-traduccion.md` y se aplicó a `aprobadas/p01-c02.md` (conservando íntegramente semántica, tiempos/aspectos, glosario y repeticiones, y suavizando calcos sintácticos del ruso como pronombres sujeto redundantes y gerundios compuestos).
