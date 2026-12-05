@@ -2,7 +2,8 @@
 edicion-impresa/*
 !edicion-impresa/README.md
 
-# Archivos temporales del sistema y Python
+# Archivos temporales del sistema, Python y Obsidian
+.obsidian/
 .DS_Store
 Thumbs.db
 __pycache__/
