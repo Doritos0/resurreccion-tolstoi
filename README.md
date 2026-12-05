@@ -10,6 +10,7 @@ Obtener una traducción fiel al texto ruso original que priorice el **significad
 
 - [`AGENTS.md`](AGENTS.md) — Propósito del proyecto, reglas y flujo de trabajo para agentes.
 - `docs/` — Texto original ruso en edición crítica (`resurreccion-tolstoi-ruso.pdf` y `resurreccion-tolstoi-ruso.txt`).
+- `edicion-impresa/` — Ficha de la edición impresa de cotejo (1949, W. M. Jackson, Inc., Editores); las fotografías locales están excluidas en `.gitignore`.
 - `rules/` — Normas detalladas de traducción ([`reglas-traduccion.md`](rules/reglas-traduccion.md)) y glosario obligatorio ([`glosario.md`](rules/glosario.md)).
 - `translations/` — Traducciones por proveedor (`anthropic/`, `openai/`, `google/`).
 - `reviews/` — Revisiones comparativas capítulo por capítulo.

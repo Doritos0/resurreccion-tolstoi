@@ -5,7 +5,7 @@
 Este proyecto tiene como objetivo producir una **traducción directa y literal del ruso al español** de la novela ***Resurrección* (*Воскресение*)** de **Lev Nikoláievich Tolstói** (obra de dominio público), tomando como texto base la **edición crítica académica del ruso original**:
 
 - **Fuente crítica:** Л. Н. Толстой, *Полное собрание сочинений в 90 томах* (Edición Académica Jubilar), **Tomo 32: «Воскресение»**, bajo la redacción de N. K. Gudzi (Moscú: GIJL, 1933). Texto íntegro sin censura zarista, obtenido del archivo académico digital oficial [`tolstoy.ru/online/90/32/`](https://tolstoy.ru/online/90/32/).
-- **Motivación práctica:** Disponer de una versión fiel y literal del ruso para contrastarla capítulo a capítulo contra una edición antigua impresa en español durante la lectura.
+- **Motivación práctica:** Disponer de una versión fiel y literal del ruso para contrastarla capítulo a capítulo contra una edición impresa antigua en español (*Resurrección*, 1949, W. M. Jackson, Inc., Editores) durante la lectura.
 
 ## Principio rector de traducción
 
@@ -32,6 +32,8 @@ resureccion-tolstoi/
 ├── docs/
 │   ├── resurreccion-tolstoi-ruso.pdf   # Edición crítica en ruso (PDF generado desde el Tomo 32)
 │   └── resurreccion-tolstoi-ruso.txt   # Edición crítica en ruso (texto plano UTF-8 para trabajo directo)
+├── edicion-impresa/                    # Fotos locales de la edición 1949 (W. M. Jackson, Inc., Editores); ignoradas en .gitignore salvo README.md
+│   └── README.md                       # Ficha bibliográfica de la edición impresa de cotejo
 ├── rules/
 │   ├── reglas-traduccion.md            # Manual detallado de normas de traducción y revisión
 │   └── glosario.md                     # Tabla obligatoria de términos rusos y traducciones preferentes

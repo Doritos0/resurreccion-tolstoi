@@ -1,0 +1,9 @@
+# Fotografías y escaneos locales de la edición impresa (1949, W. M. Jackson, Inc., Editores)
+edicion-impresa/*
+!edicion-impresa/README.md
+
+# Archivos temporales del sistema y Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
