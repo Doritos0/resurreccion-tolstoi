@@ -60,15 +60,21 @@ Usar siempre el identificador `pXX-cYY` (por ejemplo, `p01-c01.md` para Parte I,
 - `reviews/pXX-cYY-review.md`
 - `aprobadas/pXX-cYY.md`
 
+## Estrategia de ramas (Git)
+
+El repositorio utiliza dos ramas principales:
+- **`revision` (rama por defecto):** Rama de trabajo activo donde se suben las traducciones por modelo (`translations/`), las revisiones comparativas (`reviews/`), los ajustes a reglas/glosario y el avance en curso.
+- **`aprobada`:** Rama estable donde se incorporan únicamente las traducciones que ya pasaron revisión (`aprobadas/`), junto con la actualización de `progress.json` y los archivos compilados en `output/` (`resurreccion-tolstoi.pdf` y `resurreccion-tolstoi.epub`).
+
 ## Flujo de trabajo para agentes
 
-1. **Lectura previa obligatoria:** Antes de traducir o revisar cualquier capítulo, leer `rules/reglas-traduccion.md`, `rules/glosario.md` y consultar `progress.json`.
+1. **Lectura previa obligatoria:** Antes de traducir o revisar cualquier capítulo, leer `rules/reglas-traduccion.md`, `rules/glosario.md` y consultar `progress.json` en la rama `revision`.
 2. **Texto fuente:** Tomar el capítulo exacto desde `docs/resurreccion-tolstoi-ruso.txt` (incluyendo las notas al pie correspondientes si aparecen referenciadas como `[n]`).
-3. **Traducción por modelo:** Cada modelo guarda su borrador en `translations/<proveedor>/pXX-cYY.md` con cabecera YAML (`part`, `chapter`, `provider`, `model`, `date`) y el texto traducido respetando estrictamente la división de párrafos del original.
-4. **Revisión comparativa:** En `reviews/pXX-cYY-review.md` se contrastan las traducciones disponibles contra el original ruso evaluando:
+3. **Traducción por modelo (en `revision`):** Cada modelo guarda su borrador en `translations/<proveedor>/pXX-cYY.md` con cabecera YAML (`part`, `chapter`, `provider`, `model`, `date`) y el texto traducido respetando estrictamente la división de párrafos del original.
+4. **Revisión comparativa (en `revision`):** En `reviews/pXX-cYY-review.md` se contrastan las traducciones disponibles contra el original ruso evaluando:
    - Exactitud semántica y ausencia de omisiones/añadidos.
    - Fidelidad de tiempos y aspectos verbales.
    - Cumplimiento del glosario (`rules/glosario.md`).
    - Conservación de repeticiones y estructura de Tolstói.
-5. **Aprobación:** La versión definitiva se guarda en `aprobadas/pXX-cYY.md` y se actualiza su estado en `progress.json`.
+5. **Aprobación (promoción a `aprobada`):** Una vez aprobada la versión definitiva en `aprobadas/pXX-cYY.md` y actualizado `progress.json`, se promueve/integra el capítulo aprobado a la rama `aprobada`.
 6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, se regeneran `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.

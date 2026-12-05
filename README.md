@@ -16,3 +16,8 @@ Obtener una traducción fiel al texto ruso original que priorice el **significad
 - `aprobadas/` — Capítulos aprobados listos para publicación.
 - `output/` — Compilaciones incrementales (`resurreccion-tolstoi.pdf` y `resurreccion-tolstoi.epub`).
 - [`progress.json`](progress.json) — Seguimiento del avance de los 129 capítulos (Parte I: 59, Parte II: 42, Parte III: 28).
+
+## Ramas
+
+- **`revision`** *(rama principal)*: Traducciones en borrador por modelo, revisiones comparativas y trabajo en curso.
+- **`aprobada`**: Traducciones definitivas ya aprobadas tras pasar revisión, junto con la compilación incremental del libro en `output/`.
