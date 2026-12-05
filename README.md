@@ -1,5 +1,18 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Resurrección (Воскресение) — Traducción directa del ruso
 
-# resureccion-tolstoi
+Proyecto de traducción directa y literal del ruso al español de ***Resurrección*** (*Воскресение*) de **Lev Tolstói**, basado en la edición crítica académica de dominio público (Полное собрание сочинений в 90 томах, Том 32, редакция Н. К. Гудзия, 1933).
 
-Created in [T3 Code](https://t3.codes).
+## Objetivo
+
+Obtener una traducción fiel al texto ruso original que priorice el **significado exacto y los tiempos/aspectos verbales por sobre la elegancia literaria**, con el fin de comparar capítulo a capítulo contra una edición antigua impresa en español durante la lectura.
+
+## Estructura
+
+- [`AGENTS.md`](AGENTS.md) — Propósito del proyecto, reglas y flujo de trabajo para agentes.
+- `docs/` — Texto original ruso en edición crítica (`resurreccion-tolstoi-ruso.pdf` y `resurreccion-tolstoi-ruso.txt`).
+- `rules/` — Normas detalladas de traducción ([`reglas-traduccion.md`](rules/reglas-traduccion.md)) y glosario obligatorio ([`glosario.md`](rules/glosario.md)).
+- `translations/` — Traducciones por proveedor (`anthropic/`, `openai/`, `google/`).
+- `reviews/` — Revisiones comparativas capítulo por capítulo.
+- `aprobadas/` — Capítulos aprobados listos para publicación.
+- `output/` — Compilaciones incrementales (`resurreccion-tolstoi.pdf` y `resurreccion-tolstoi.epub`).
+- [`progress.json`](progress.json) — Seguimiento del avance de los 129 capítulos (Parte I: 59, Parte II: 42, Parte III: 28).
