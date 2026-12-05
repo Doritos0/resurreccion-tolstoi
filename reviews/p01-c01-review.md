@@ -61,3 +61,6 @@ Se aprueba como versión base la traducción de **Google (`gemini-4-hydrogen hig
 2. Párrafo 12: `ventanillas de las puertas` en lugar de `postigos de las puertas` (`форточках дверей`), reservando `postigo` para `калитка` en el párrafo 13.
 3. Párrafo 14: `había bebido té hasta saciarse en la taberna` (`напившийся чаю в трактире`).
 4. Párrafo 16: `casi rozó con el pie a un palomo gris azulado` (`чуть не задела ногою одного сизяка`), manteniendo el pretérito perfectivo.
+
+### Calibración de estilo (85–90 % literalidad / 10–15 % naturalidad)
+Tras adoptar el balance oficial **85–90 % literalidad / 10–15 % naturalidad**, se recalibró el Capítulo I con **Gemini 4 Hydrogen (high)** y se actualizó `aprobadas/p01-c01.md` manteniendo íntegros el significado, tiempos/aspectos, glosario, polisíndeton, repeticiones y las 4 correcciones previas (incluyendo `Mateo.` completo en los epígrafes).
