@@ -2,12 +2,19 @@
 
 Estas reglas rigen todas las traducciones y revisiones de *Resurrección* (*Воскресение*) de Lev Tolstói en este proyecto.
 
-## 1. Jerarquía de prioridades
+## 1. Jerarquía de prioridades (Balance 85–90 % literalidad / 10–15 % naturalidad)
 
-1. **Exactitud semántica:** Qué dice exactamente el texto ruso, sin omitir matices, sin suavizar expresiones duras ni añadir interpretaciones ajenas.
-2. **Tiempos y aspectos verbales:** Respetar el tiempo, el aspecto (imperfectivo vs. perfectivo) y la voz del verbo ruso.
-3. **Estructura sintáctica y repeticiones:** Conservar el ritmo, las frases largas y las repeticiones léxicas deliberadas de Tolstói.
-4. **Claridad en español:** El texto debe ser comprensible en español estándar neutro, pero **nunca** se sacrificará la fidelidad literal en aras de la elegancia literaria o la «fluidez editorial».
+El objetivo es una traducción **fiel y legible** en español neutro, con un equilibrio aproximado de **85–90 % literalidad** y **10–15 % naturalidad sintáctica**:
+
+1. **Exactitud semántica (no negociable):** Qué dice exactamente el texto ruso, sin omitir matices, sin suavizar expresiones duras ni añadir interpretaciones ajenas.
+2. **Tiempos y aspectos verbales (no negociable):** Respetar el tiempo, el aspecto (imperfectivo vs. perfectivo, iterativos) y el presente gnómico/histórico del verbo ruso.
+3. **Repeticiones deliberadas y glosario (no negociable):** Conservar las repeticiones léxicas y el polisíndeton intencional de Tolstói, así como el glosario de `rules/glosario.md`.
+4. **Naturalidad sobria en español (10–15 %):** Evitar calcos sintácticos del ruso que en español suenan artificiales aunque en ruso sean neutros:
+   - Suprimir pronombres sujeto repetitivos (*ella... ella...*, *él...*) cuando el español ya marca el sujeto en el verbo.
+   - Evitar calcos rígidos de orden o giro (*sucedió así que* → *sucedió que*; hipérbaton forzado como *vestidos podía encargarse los que solamente deseara* → *podía encargarse los vestidos que deseara*).
+   - Preferir *tras + infinitivo* o *al + infinitivo* frente a gerundios compuestos pesados (*habiendo aguardado*, *habiéndose enterado*), preservando exactamente la anterioridad o simultaneidad.
+   - Adaptar pasivas reflejas rusas (*ведется*) a voz activa natural cuando la pasiva perifrástica (*es llevada por*) resulte forzada.
+   - **Nunca** sacrificar significado, aspectos verbales ni repeticiones de Tolstói en aras del adorno literario o la paráfrasis.
 
 ## 2. Tiempos y aspectos verbales
 
