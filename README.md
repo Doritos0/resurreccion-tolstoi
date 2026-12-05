@@ -20,5 +20,5 @@ Obtener una traducción fiel al texto ruso original que priorice el **significad
 
 ## Ramas
 
-- **`revision`** *(rama principal)*: Traducciones en borrador por modelo, revisiones comparativas y trabajo en curso.
-- **`aprobada`**: Traducciones definitivas ya aprobadas tras pasar revisión, junto con la compilación incremental del libro en `output/`.
+- **`revision`** *(rama principal de trabajo)*: Traducciones en borrador por modelo, revisiones comparativas, reglas, scripts y trabajo en curso.
+- **`aprobada`**: Traducciones definitivas ya aprobadas junto con la compilación incremental en `output/`. Los capítulos se integran exclusivamente mediante **un Pull Request por capítulo** hacia `aprobada` (sin push directos).

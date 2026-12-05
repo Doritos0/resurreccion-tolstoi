@@ -66,9 +66,9 @@ Usar siempre el identificador `pXX-cYY` (por ejemplo, `p01-c01.md` para Parte I,
 
 ## Estrategia de ramas (Git)
 
-El repositorio utiliza dos ramas principales:
-- **`revision` (rama por defecto):** Rama de trabajo activo donde se suben las traducciones por modelo (`translations/`), las revisiones comparativas (`reviews/`), los ajustes a reglas/glosario y el avance en curso.
-- **`aprobada`:** Rama estable donde se incorporan únicamente las traducciones que ya pasaron revisión (`aprobadas/`), junto con la actualización de `progress.json` y los archivos compilados en `output/` (`resurreccion-tolstoi.pdf` y `resurreccion-tolstoi.epub`).
+El repositorio utiliza dos ramas principales y un flujo basado en Pull Requests:
+- **`revision` (rama por defecto):** Única rama de trabajo directo. Aquí se suben las traducciones por modelo (`translations/`), las revisiones comparativas (`reviews/`), las versiones aprobadas en preparación (`aprobadas/`), los ajustes a reglas/glosario/scripts y las compilaciones de prueba.
+- **`aprobada`:** Rama estable protegida por flujo de trabajo. **Nunca se hacen commits ni push directos a `aprobada`.** Los capítulos aprobados pasan a `aprobada` exclusivamente mediante **un Pull Request por capítulo** (por ejemplo, creando una rama puntual `cap/pXX-cYY` desde `aprobada` con `aprobadas/pXX-cYY.md`, `progress.json` y `output/`, y abriendo su PR hacia `aprobada`).
 
 ## Flujo de trabajo para agentes
 
@@ -80,5 +80,5 @@ El repositorio utiliza dos ramas principales:
    - Fidelidad de tiempos y aspectos verbales.
    - Cumplimiento del glosario (`rules/glosario.md`).
    - Conservación de repeticiones y estructura de Tolstói.
-5. **Aprobación (promoción a `aprobada`):** Una vez aprobada la versión definitiva en `aprobadas/pXX-cYY.md` y actualizado `progress.json`, se promueve/integra el capítulo aprobado a la rama `aprobada`.
+5. **Aprobación y PR a `aprobada`:** Una vez aprobada la versión definitiva en `aprobadas/pXX-cYY.md`, actualizado `progress.json` y regenerados `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` en `revision`, se abre **un Pull Request específico para ese capítulo** hacia la rama `aprobada` (nunca push directo a `aprobada`).
 6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, ejecutar `python scripts/build_book.py` para regenerar automáticamente `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.
