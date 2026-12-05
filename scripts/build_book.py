@@ -194,22 +194,24 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
   @page {{
     size: 148mm 210mm; /* Formato libro A5 clásico */
     margin: 20mm 18mm 21mm 20mm;
+    background-color: #F6F1E7; /* Papel blanco ahuesado */
     @top-center {{
       content: "LEV TOLSTÓI — RESURRECCIÓN";
       font-family: "EB Garamond", "Georgia", serif;
       font-size: 8pt;
       letter-spacing: 1.4px;
-      color: #666;
+      color: #6B6358;
     }}
     @bottom-center {{
       content: counter(page);
       font-family: "EB Garamond", "Georgia", serif;
       font-size: 9.5pt;
-      color: #444;
+      color: #4A443C;
     }}
   }}
   @page coverpage {{
     margin: 0;
+    background-color: transparent;
     @top-center {{ content: none; }}
     @bottom-center {{ content: none; }}
   }}
@@ -236,11 +238,16 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
     object-fit: cover;
     display: block;
   }}
+  html, body {{
+    background-color: #F6F1E7;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }}
   body {{
     font-family: "EB Garamond", "Georgia", "Palatino Linotype", serif;
     font-size: 11pt;
     line-height: 1.5;
-    color: #1a1a1a;
+    color: #221F1B;
     text-align: justify;
     hyphens: auto;
     margin: 0;
@@ -521,6 +528,10 @@ def build_epub(chapters, total_chapters: int, compile_date: str):
     )
 
     css = epub_font_faces + """
+html, body {
+  background-color: #F6F1E7;
+  color: #221F1B;
+}
 body {
   font-family: "EB Garamond", Georgia, "Palatino Linotype", serif;
   line-height: 1.55;
