@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APROBADAS_DIR = ROOT / "aprobadas"
 OUTPUT_DIR = ROOT / "output"
 PROGRESS_PATH = ROOT / "progress.json"
+COVER_PATH = ROOT / "assets" / "cover.jpg"
 
 PART_TITLES = {
     1: ("PARTE PRIMERA", "ЧАСТЬ ПЕРВАЯ"),
@@ -188,6 +189,11 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
       color: #444;
     }}
   }}
+  @page coverpage {{
+    margin: 0;
+    @top-center {{ content: none; }}
+    @bottom-center {{ content: none; }}
+  }}
   @page frontmatter {{
     @top-center {{ content: none; }}
     @bottom-center {{ content: none; }}
@@ -195,6 +201,21 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
   @page partpage {{
     @top-center {{ content: none; }}
     @bottom-center {{ content: none; }}
+  }}
+  .cover-page {{
+    page: coverpage;
+    page-break-after: always;
+    width: 148mm;
+    height: 210mm;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }}
+  .cover-page img {{
+    width: 148mm;
+    height: 210mm;
+    object-fit: cover;
+    display: block;
   }}
   body {{
     font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
@@ -378,6 +399,7 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
 </style>
 </head>
 <body>
+{f'<section class="cover-page"><img src="file:///{str(COVER_PATH).replace(chr(92), "/")}" alt="Portada — Resurrección"/></section>' if COVER_PATH.exists() else ''}
 
 <section class="front-page half-title">
   <h1>Resurrección</h1>
@@ -512,6 +534,19 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
             nav_links.append((filename, title))
 
     # Frontmatter docs
+    has_cover = COVER_PATH.exists()
+    if has_cover:
+        manifest_items.append(
+            '<item id="cover-image" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>'
+        )
+        add_doc(
+            "cover",
+            "00-cover.xhtml",
+            "Portada",
+            '<div style="text-align:center;margin:0;padding:0;"><img src="cover.jpg" alt="Resurrección — Lev N. Tolstói" style="max-width:100%;max-height:100vh;height:auto;"/></div>',
+            in_nav=False,
+        )
+
     add_doc(
         "halftitle",
         "00-portadilla.xhtml",
@@ -634,6 +669,7 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
     <dc:description>Traducción directa y literal del ruso al español sobre la edición crítica académica (PSS, Tomo 32).</dc:description>
     <dc:date>{compile_date}</dc:date>
     <meta property="dcterms:modified">{modified_iso}</meta>
+    {'<meta name="cover" content="cover-image"/>' if has_cover else ''}
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
@@ -662,6 +698,8 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
         zf.writestr("OEBPS/nav.xhtml", nav_xhtml, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/toc.ncx", toc_ncx, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/styles.css", css, compress_type=zipfile.ZIP_DEFLATED)
+        if has_cover:
+            zf.writestr("OEBPS/cover.jpg", COVER_PATH.read_bytes(), compress_type=zipfile.ZIP_STORED)
         for path_in_zip, content in files.items():
             zf.writestr(path_in_zip, content, compress_type=zipfile.ZIP_DEFLATED)
 
