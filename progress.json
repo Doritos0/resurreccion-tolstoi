@@ -13,8 +13,8 @@
     "translated_anthropic": 8,
     "translated_openai": 11,
     "translated_google": 8,
-    "reviewed": 10,
-    "approved": 10
+    "reviewed": 11,
+    "approved": 11
   },
   "parts": [
     {
@@ -182,14 +182,14 @@
       "part": 1,
       "chapter": 11,
       "roman": "XI",
-      "status": "pending",
+      "status": "approved",
       "translations": {
         "anthropic": false,
         "openai": true,
         "google": false
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c12",
