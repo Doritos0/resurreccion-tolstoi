@@ -23,4 +23,10 @@ Tabla obligatoria de correspondencias léxicas entre el ruso original (*Воск
 
 | Ruso | Traducción preferente | Capítulo de primera aparición | Notas |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| **крестьянин** | campesino | p01-c09 |  |
+| **мещанка** | pequeñoburguesa | p01-c09 | Condición social (*звание*) urbana. |
+| **обвинительный акт** | acta de acusación | p01-c09 |  |
+| **свидетель** | testigo | p01-c09 |  |
+| **секретарь** | secretario | p01-c06 | Secretario del tribunal. |
+| **село** | aldea | p01-c09 |  |
+| **судебный пристав** | alguacil judicial | p01-c07 | *пристав* a secas → alguacil. |
