@@ -13,8 +13,8 @@
     "translated_anthropic": 8,
     "translated_openai": 10,
     "translated_google": 8,
-    "reviewed": 6,
-    "approved": 6
+    "reviewed": 7,
+    "approved": 7
   },
   "parts": [
     {
@@ -126,14 +126,14 @@
       "part": 1,
       "chapter": 7,
       "roman": "VII",
-      "status": "pending",
+      "status": "approved",
       "translations": {
         "anthropic": true,
         "openai": true,
         "google": true
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c08",
