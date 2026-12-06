@@ -2,6 +2,9 @@
 edicion-impresa/*
 !edicion-impresa/README.md
 
+# Versión crítica en español (archivos locales)
+version-critica-español/
+
 # Archivos temporales del sistema, Python y Obsidian
 .obsidian/
 .DS_Store
