@@ -11,10 +11,10 @@
   "summary": {
     "total_chapters": 129,
     "translated_anthropic": 8,
-    "translated_openai": 11,
+    "translated_openai": 13,
     "translated_google": 8,
-    "reviewed": 11,
-    "approved": 11
+    "reviewed": 12,
+    "approved": 12
   },
   "parts": [
     {
@@ -196,14 +196,14 @@
       "part": 1,
       "chapter": 12,
       "roman": "XII",
-      "status": "pending",
+      "status": "approved",
       "translations": {
         "anthropic": false,
-        "openai": false,
+        "openai": true,
         "google": false
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c13",
@@ -213,7 +213,7 @@
       "status": "pending",
       "translations": {
         "anthropic": false,
-        "openai": false,
+        "openai": true,
         "google": false
       },
       "reviewed": false,
