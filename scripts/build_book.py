@@ -23,6 +23,13 @@ APROBADAS_DIR = ROOT / "aprobadas"
 OUTPUT_DIR = ROOT / "output"
 PROGRESS_PATH = ROOT / "progress.json"
 COVER_PATH = ROOT / "assets" / "cover.jpg"
+FONTS_DIR = ROOT / "assets" / "fonts"
+FONT_FILES = [
+    ("font-ebg-regular", "EBGaramond-Regular.ttf", "normal", "400"),
+    ("font-ebg-italic", "EBGaramond-Italic.ttf", "italic", "400"),
+    ("font-ebg-bold", "EBGaramond-Bold.ttf", "normal", "700"),
+    ("font-ebg-bolditalic", "EBGaramond-BoldItalic.ttf", "italic", "700"),
+]
 
 PART_TITLES = {
     1: ("PARTE PRIMERA", "ЧАСТЬ ПЕРВАЯ"),
@@ -166,31 +173,45 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
 """
         )
 
+    pdf_font_faces = "\n".join(
+        f"""  @font-face {{
+    font-family: "EB Garamond";
+    src: url("file:///{str(FONTS_DIR / fn).replace(chr(92), "/")}") format("truetype");
+    font-style: {style};
+    font-weight: {weight};
+  }}"""
+        for _, fn, style, weight in FONT_FILES
+        if (FONTS_DIR / fn).exists()
+    )
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <title>Resurrección — Lev Nikoláievich Tolstói</title>
 <style>
+{pdf_font_faces}
   @page {{
     size: 148mm 210mm; /* Formato libro A5 clásico */
     margin: 20mm 18mm 21mm 20mm;
+    background-color: #F6F1E7; /* Papel blanco ahuesado */
     @top-center {{
       content: "LEV TOLSTÓI — RESURRECCIÓN";
-      font-family: "Georgia", "Palatino Linotype", serif;
-      font-size: 7.5pt;
-      letter-spacing: 1.2px;
-      color: #666;
+      font-family: "EB Garamond", "Georgia", serif;
+      font-size: 8pt;
+      letter-spacing: 1.4px;
+      color: #6B6358;
     }}
     @bottom-center {{
       content: counter(page);
-      font-family: "Georgia", "Palatino Linotype", serif;
-      font-size: 8.5pt;
-      color: #444;
+      font-family: "EB Garamond", "Georgia", serif;
+      font-size: 9.5pt;
+      color: #4A443C;
     }}
   }}
   @page coverpage {{
     margin: 0;
+    background-color: transparent;
     @top-center {{ content: none; }}
     @bottom-center {{ content: none; }}
   }}
@@ -217,11 +238,16 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
     object-fit: cover;
     display: block;
   }}
+  html, body {{
+    background-color: #F6F1E7;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }}
   body {{
-    font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
-    font-size: 10pt;
-    line-height: 1.52;
-    color: #1a1a1a;
+    font-family: "EB Garamond", "Georgia", "Palatino Linotype", serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #221F1B;
     text-align: justify;
     hyphens: auto;
     margin: 0;
@@ -490,8 +516,24 @@ def build_epub(chapters, total_chapters: int, compile_date: str):
     approved_count = len(chapters)
     modified_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    css = """body {
-  font-family: Georgia, "Palatino Linotype", serif;
+    epub_font_faces = "\n".join(
+        f"""@font-face {{
+  font-family: "EB Garamond";
+  src: url("fonts/{fn}") format("truetype");
+  font-style: {style};
+  font-weight: {weight};
+}}"""
+        for _, fn, style, weight in FONT_FILES
+        if (FONTS_DIR / fn).exists()
+    )
+
+    css = epub_font_faces + """
+html, body {
+  background-color: #F6F1E7;
+  color: #221F1B;
+}
+body {
+  font-family: "EB Garamond", Georgia, "Palatino Linotype", serif;
   line-height: 1.55;
   margin: 1em 1.2em;
   text-align: justify;
@@ -534,6 +576,14 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
             nav_links.append((filename, title))
 
     # Frontmatter docs
+    available_fonts = [
+        (fid, fn) for fid, fn, _, _ in FONT_FILES if (FONTS_DIR / fn).exists()
+    ]
+    for fid, fn in available_fonts:
+        manifest_items.append(
+            f'<item id="{fid}" href="fonts/{fn}" media-type="font/ttf"/>'
+        )
+
     has_cover = COVER_PATH.exists()
     if has_cover:
         manifest_items.append(
@@ -698,6 +748,12 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
         zf.writestr("OEBPS/nav.xhtml", nav_xhtml, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/toc.ncx", toc_ncx, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/styles.css", css, compress_type=zipfile.ZIP_DEFLATED)
+        for _, fn in available_fonts:
+            zf.writestr(
+                f"OEBPS/fonts/{fn}",
+                (FONTS_DIR / fn).read_bytes(),
+                compress_type=zipfile.ZIP_DEFLATED,
+            )
         if has_cover:
             zf.writestr("OEBPS/cover.jpg", COVER_PATH.read_bytes(), compress_type=zipfile.ZIP_STORED)
         for path_in_zip, content in files.items():

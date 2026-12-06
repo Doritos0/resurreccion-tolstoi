@@ -10,11 +10,11 @@
   },
   "summary": {
     "total_chapters": 129,
-    "translated_anthropic": 2,
-    "translated_openai": 2,
-    "translated_google": 2,
-    "reviewed": 2,
-    "approved": 2
+    "translated_anthropic": 3,
+    "translated_openai": 3,
+    "translated_google": 3,
+    "reviewed": 3,
+    "approved": 3
   },
   "parts": [
     {
@@ -70,14 +70,14 @@
       "part": 1,
       "chapter": 3,
       "roman": "III",
-      "status": "pending",
+      "status": "approved",
       "translations": {
-        "anthropic": false,
-        "openai": false,
-        "google": false
+        "anthropic": true,
+        "openai": true,
+        "google": true
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c04",
