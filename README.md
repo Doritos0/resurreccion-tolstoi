@@ -11,7 +11,7 @@ Obtener una traducción fiel al texto ruso original que priorice el **significad
 <!-- avance:inicio -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/avance/indice-oscuro.svg">
-  <img alt="Avance: 12 de 129 capítulos aprobados (9,3 %), 1 traducido pendiente de aprobación, 116 pendientes. Parte I: 12 de 59 aprobados; Parte II: 0 de 42 aprobados; Parte III: 0 de 28 aprobados." src="assets/avance/indice-claro.svg">
+  <img alt="Avance: 12 de 129 capítulos aprobados (9,3 %), 2 traducidos pendientes de aprobación, 115 pendientes. Parte I: 12 de 59 aprobados; Parte II: 0 de 42 aprobados; Parte III: 0 de 28 aprobados." src="assets/avance/indice-claro.svg">
 </picture>
 <!-- avance:fin -->
 

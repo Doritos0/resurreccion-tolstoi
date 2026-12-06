@@ -10,9 +10,9 @@
   },
   "summary": {
     "total_chapters": 129,
-    "translated_anthropic": 8,
-    "translated_openai": 13,
-    "translated_google": 8,
+    "translated_anthropic": 9,
+    "translated_openai": 14,
+    "translated_google": 9,
     "reviewed": 12,
     "approved": 12
   },
@@ -226,9 +226,9 @@
       "roman": "XIV",
       "status": "pending",
       "translations": {
-        "anthropic": false,
-        "openai": false,
-        "google": false
+        "anthropic": true,
+        "openai": true,
+        "google": true
       },
       "reviewed": false,
       "approved": false
