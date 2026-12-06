@@ -30,3 +30,6 @@ Tabla obligatoria de correspondencias léxicas entre el ruso original (*Воск
 | **секретарь** | secretario | p01-c06 | Secretario del tribunal. |
 | **село** | aldea | p01-c09 |  |
 | **судебный пристав** | alguacil judicial | p01-c07 | *пристав* a secas → alguacil. |
+| **председатель** | presidente | p01-c06 | Presidente del tribunal. |
+| **судья** | juez | p01-c09 |  |
+| **член** | miembro del tribunal | p01-c06 | *член суда*; no «vocal» ni «magistrado». |
