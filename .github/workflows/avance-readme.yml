@@ -1,8 +1,16 @@
 name: Avance del README
 
+# En `revision` se regenera tras cada push. En `aprobada` no se permiten
+# commits directos, así que se regenera sobre la rama del Pull Request
+# (cap/pXX-cYY) antes de fusionarlo.
 on:
   push:
     branches: [revision]
+    paths:
+      - progress.json
+      - scripts/update_readme.py
+  pull_request:
+    branches: [aprobada]
     paths:
       - progress.json
       - scripts/update_readme.py
@@ -12,14 +20,18 @@ permissions:
   contents: write
 
 concurrency:
-  group: avance-readme
+  group: avance-readme-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   regenerar:
+    # Los PR desde forks no reciben permiso de escritura: se omiten.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Regenerar sección «Avance»
         run: python3 scripts/update_readme.py
       - name: Commit si hay cambios
