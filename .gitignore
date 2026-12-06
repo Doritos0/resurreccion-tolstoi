@@ -8,3 +8,6 @@ edicion-impresa/*
 Thumbs.db
 __pycache__/
 *.pyc
+
+# Mapeos de evaluación a ciegas
+eval/**/.mapping.json

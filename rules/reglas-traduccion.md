@@ -19,6 +19,7 @@ El objetivo es una traducción **fiel y legible** en español neutro, con un equ
 ## 2. Tiempos y aspectos verbales
 
 - **Pasado imperfectivo ruso** (*говорил*, *думал*, *смотрел*): traducir preferentemente con **pretérito imperfecto** (*hablaba*, *pensaba*, *miraba*) cuando indique duración, estado o hábito, evitando convertirlo en pretérito indefinido por mera preferencia estilística.
+  - **Excepción:** Un imperfectivo ruso con duración cerrada (до + fecha/edad, N лет, всю жизнь, прожил) se traduce con pretérito indefinido (Так жила она до 16-ти лет → Así vivió hasta los 16 años). El aspecto ruso no equivale mecánicamente al imperfecto español.
 - **Pasado perfectivo ruso** (*сказал*, *подумал*, *посмотрел*): traducir con **pretérito perfecto simple / indefinido** (*dijo*, *pensó*, *miró*), o pretérito pluscuamperfecto solo cuando la anterioridad lógica en español sea estrictamente necesaria.
 - **Presente narrativo / gnómico:** Mantener el presente cuando Tolstói cambia al presente para expresar verdades morales o descripciones inmediatas.
 - **Participios y gerundios rusos:** Mantener su valor temporal y causal (simultaneidad vs. anterioridad). Si un participio ruso debe desdoblarse en oración subordinada en español por gramática, conservar exactamente su agente y tiempo verbal.
