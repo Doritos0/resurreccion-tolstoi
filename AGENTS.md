@@ -51,6 +51,7 @@ resureccion-tolstoi/
 ├── aprobadas/                          # Traducciones finales aprobadas por capítulo
 ├── scripts/
 │   ├── build_book.py                   # Compilador incremental a PDF y EPUB editorial desde aprobadas/
+│   ├── update_readme.py                # Regenera la sección «Avance» del README y assets/avance/ desde progress.json
 │   └── blind.py                        # Copias anonimizadas A/B/C para evaluaciones a ciegas
 └── output/                             # Libro compilado incrementalmente (PDF y EPUB)
     ├── resurreccion-tolstoi.pdf
@@ -94,3 +95,4 @@ El repositorio utiliza dos ramas principales y un flujo basado en Pull Requests:
    - **Auditoría cada 10 capítulos:** en los capítulos cuyo número es múltiplo de 10, un segundo juez (`gemini-4-hydrogen-high`, `agy -p`) aplica el mismo protocolo y guarda `eval/pXX-cYY/juez-google.md`; los errores graves que encuentre y que el juez de Anthropic no haya visto se anotan en `eval/auditoria.md`.
    - **Incidencias:** si un CLI falla dos veces en un capítulo, se anota en `eval/incidencias.md` y se pasa al siguiente.
 6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, ejecutar `python scripts/build_book.py` para regenerar automáticamente `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.
+7. **Avance en el README:** Cada vez que cambie `progress.json`, ejecutar `python scripts/update_readme.py` para regenerar la sección «Avance» de `README.md` y los SVG de `assets/avance/`, e incluirlos en el mismo commit.
