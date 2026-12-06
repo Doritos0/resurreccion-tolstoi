@@ -22,7 +22,7 @@ El cotejo textual demuestra que la edición de 1949 **no se basa en el texto rus
 ## Principales divergencias detectadas
 
 ### Preliminares
-- **Omisión total de los 4 epígrafes evangélicos** que abren la Parte I en la edición crítica (Mateo XVIII, 21–22; Mateo VII, 3; Juan VIII, 7; Lucas VI, 40).
+- **Epígrafes evangélicos:** La edición impresa de 1949 **sí incluye íntegros los 4 epígrafes evangélicos** al inicio de la Parte I (no aparecían en el PDF escaneado simplemente porque quedaron fuera del escaneo).
 
 ### Capítulo I (`p01-c01`, pp. 5–8)
 - **Borra la crítica al poder/dominio (`властвовать`):** En el cierre del párrafo 1, cambia *«lo que ellos mismos habían inventado para dominar unos sobre otros»* (`чтобы властвовать друг над другом`) por *«para engañarse y atormentarse mutuamente»*.
