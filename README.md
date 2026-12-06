@@ -6,6 +6,17 @@ Proyecto de traducción directa y literal del ruso al español de ***Resurrecci�
 
 Obtener una traducción fiel al texto ruso original que priorice el **significado exacto y los tiempos/aspectos verbales por sobre la elegancia literaria**, con el fin de comparar capítulo a capítulo contra una edición antigua impresa en español durante la lectura.
 
+## Avance
+
+<!-- avance:inicio -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/avance/indice-oscuro.svg">
+  <img alt="Avance: 12 de 129 capítulos aprobados (9,3 %), 1 traducido pendiente de aprobación, 116 pendientes. Parte I: 12 de 59 aprobados; Parte II: 0 de 42 aprobados; Parte III: 0 de 28 aprobados." src="assets/avance/indice-claro.svg">
+</picture>
+<!-- avance:fin -->
+
+<sub>Generado desde [`progress.json`](progress.json) con `python scripts/update_readme.py`.</sub>
+
 ## Estructura
 
 - [`AGENTS.md`](AGENTS.md) — Propósito del proyecto, reglas y flujo de trabajo para agentes.
