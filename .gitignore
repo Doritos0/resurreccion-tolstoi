@@ -1,6 +1,7 @@
-# Fotografías y escaneos locales de la edición impresa (1949, W. M. Jackson, Inc., Editores)
+# Fotografías y escaneos locales de la edición impresa (1949, W. M. Jackson, Inc., Editores): se ignoran los PDF y las imágenes, pero se versionan los OCR en .md
 edicion-impresa/*
 !edicion-impresa/README.md
+!edicion-impresa/*.md
 
 # Versión crítica en español (archivos locales)
 version-critica-español/
