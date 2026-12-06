@@ -11,10 +11,10 @@
   "summary": {
     "total_chapters": 129,
     "translated_anthropic": 8,
-    "translated_openai": 9,
+    "translated_openai": 10,
     "translated_google": 8,
-    "reviewed": 4,
-    "approved": 4
+    "reviewed": 5,
+    "approved": 5
   },
   "parts": [
     {
@@ -98,14 +98,14 @@
       "part": 1,
       "chapter": 5,
       "roman": "V",
-      "status": "pending",
+      "status": "approved",
       "translations": {
         "anthropic": true,
         "openai": true,
         "google": true
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c06",
@@ -171,7 +171,7 @@
       "status": "pending",
       "translations": {
         "anthropic": false,
-        "openai": false,
+        "openai": true,
         "google": false
       },
       "reviewed": false,
