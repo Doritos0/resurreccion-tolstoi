@@ -11,10 +11,10 @@
   "summary": {
     "total_chapters": 129,
     "translated_anthropic": 8,
-    "translated_openai": 10,
+    "translated_openai": 11,
     "translated_google": 8,
-    "reviewed": 9,
-    "approved": 9
+    "reviewed": 10,
+    "approved": 10
   },
   "parts": [
     {
@@ -168,14 +168,14 @@
       "part": 1,
       "chapter": 10,
       "roman": "X",
-      "status": "pending",
+      "status": "approved",
       "translations": {
         "anthropic": false,
         "openai": true,
         "google": false
       },
-      "reviewed": false,
-      "approved": false
+      "reviewed": true,
+      "approved": true
     },
     {
       "id": "p01-c11",
@@ -185,7 +185,7 @@
       "status": "pending",
       "translations": {
         "anthropic": false,
-        "openai": false,
+        "openai": true,
         "google": false
       },
       "reviewed": false,
