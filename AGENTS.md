@@ -37,15 +37,21 @@ resureccion-tolstoi/
 │   └── README.md                       # Ficha bibliográfica de la edición impresa de cotejo
 ├── rules/
 │   ├── reglas-traduccion.md            # Manual detallado de normas de traducción y revisión
-│   └── glosario.md                     # Tabla obligatoria de términos rusos y traducciones preferentes
+│   ├── glosario.md                     # Tabla obligatoria de términos rusos y traducciones preferentes
+│   ├── protocolo-juez.md               # Encargo del juez en la evaluación a ciegas de tres versiones (A/B/C)
+│   └── protocolo-juez-unico.md         # Encargo del juez para una sola versión (flujo vigente desde p01-c04)
 ├── translations/
 │   ├── anthropic/                      # Traducciones generadas por modelos de Anthropic
 │   ├── openai/                         # Traducciones generadas por modelos de OpenAI
 │   └── google/                         # Traducciones generadas por modelos de Google
-├── reviews/                            # Revisiones comparativas y observaciones por capítulo
+├── reviews/                            # Revisiones comparativas de los capítulos I–III (tres modelos)
+├── eval/                               # Informes de los jueces por capítulo, calibración, auditoría e incidencias
+│   ├── calibracion.md                  # Calibración a ciegas de p01-c04 a p01-c08: origen del flujo vigente
+│   └── pXX-cYY/juez-anthropic.md       # Informe del juez para cada capítulo
 ├── aprobadas/                          # Traducciones finales aprobadas por capítulo
 ├── scripts/
-│   └── build_book.py                   # Compilador incremental a PDF y EPUB editorial desde aprobadas/
+│   ├── build_book.py                   # Compilador incremental a PDF y EPUB editorial desde aprobadas/
+│   └── blind.py                        # Copias anonimizadas A/B/C para evaluaciones a ciegas
 └── output/                             # Libro compilado incrementalmente (PDF y EPUB)
     ├── resurreccion-tolstoi.pdf
     └── resurreccion-tolstoi.epub
@@ -62,7 +68,8 @@ Usar siempre el identificador `pXX-cYY` (por ejemplo, `p01-c01.md` para Parte I,
 - `translations/anthropic/pXX-cYY.md`
 - `translations/openai/pXX-cYY.md`
 - `translations/google/pXX-cYY.md`
-- `reviews/pXX-cYY-review.md`
+- `reviews/pXX-cYY-review.md` (solo capítulos I–III)
+- `eval/pXX-cYY/juez-anthropic.md`
 - `aprobadas/pXX-cYY.md`
 
 ## Estrategia de ramas (Git)
@@ -73,13 +80,17 @@ El repositorio utiliza dos ramas principales y un flujo basado en Pull Requests:
 
 ## Flujo de trabajo para agentes
 
+> **Desde `p01-c04`: un traductor y un juez de otra familia.** Los capítulos I–III se tradujeron con tres modelos y revisión comparativa (`reviews/`). La calibración a ciegas de `p01-c04` a `p01-c08` (tabla total en [`eval/calibracion.md`](eval/calibracion.md)) llevó a la decisión de que, a partir de `p01-c04`, cada capítulo lo traduzca **un solo modelo, `gpt-6.2-sol` (esfuerzo medium)**, y lo revise **un juez de otra familia, `claude-sonnet-5-5` (esfuerzo medium)**. No se cambia de traductor ni de juez sin una nueva calibración.
+
 1. **Lectura previa obligatoria:** Antes de traducir o revisar cualquier capítulo, leer `rules/reglas-traduccion.md`, `rules/glosario.md` y consultar `progress.json` en la rama `revision`.
 2. **Texto fuente:** Tomar el capítulo exacto desde `docs/resurreccion-tolstoi-ruso.txt` (incluyendo las notas al pie correspondientes si aparecen referenciadas como `[n]`).
-3. **Traducción por modelo (en `revision`):** Cada modelo guarda su borrador en `translations/<proveedor>/pXX-cYY.md` con cabecera YAML (`part`, `chapter`, `provider`, `model`, `date`) y el texto traducido respetando estrictamente la división de párrafos del original.
-4. **Revisión comparativa (en `revision`):** En `reviews/pXX-cYY-review.md` se contrastan las traducciones disponibles contra el original ruso evaluando:
+3. **Traducción (en `revision`):** `gpt-6.2-sol` (esfuerzo medium, `codex exec`) guarda su borrador en `translations/openai/pXX-cYY.md` con cabecera YAML (`part`, `chapter`, `provider`, `model`, `date`) y el texto traducido respetando estrictamente la división de párrafos del original. El traductor solo escribe ese archivo: no toca `progress.json`, `aprobadas/`, `eval/` ni `output/`.
+4. **Revisión por el juez (en `revision`):** `claude-sonnet-5-5` (esfuerzo medium, `claude -p`) coteja la traducción contra el original ruso con [`rules/protocolo-juez-unico.md`](rules/protocolo-juez-unico.md) (adaptación de `rules/protocolo-juez.md` a una sola versión) y guarda su informe en `eval/pXX-cYY/juez-anthropic.md`. El informe lista errores con cita rusa exacta, tipo y gravedad, sin notas numéricas:
    - Exactitud semántica y ausencia de omisiones/añadidos.
    - Fidelidad de tiempos y aspectos verbales.
    - Cumplimiento del glosario (`rules/glosario.md`).
    - Conservación de repeticiones y estructura de Tolstói.
-5. **Aprobación y PR a `aprobada`:** Una vez aprobada la versión definitiva en `aprobadas/pXX-cYY.md`, actualizado `progress.json` y regenerados `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` en `revision`, se abre **un Pull Request específico para ese capítulo** hacia la rama `aprobada` (nunca push directo a `aprobada`).
+5. **Corrección, aprobación y PR a `aprobada`:** Sobre `translations/openai/pXX-cYY.md` se aplican solo las correcciones del juez cuya cita rusa exista en `docs/resurreccion-tolstoi-ruso.txt` (comprobada con `grep -F`) y que no contradigan las reglas ni el glosario; el resultado se guarda en `aprobadas/pXX-cYY.md`, que debe tener el mismo número de párrafos que el capítulo ruso. Tras actualizar `progress.json` y regenerar `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` en `revision`, se abre **un Pull Request específico para ese capítulo** hacia la rama `aprobada` (nunca push directo a `aprobada`). Los términos nuevos que se repiten entre capítulos se añaden a `rules/glosario.md`.
+   - **Auditoría cada 10 capítulos:** en los capítulos cuyo número es múltiplo de 10, un segundo juez (`gemini-4-hydrogen-high`, `agy -p`) aplica el mismo protocolo y guarda `eval/pXX-cYY/juez-google.md`; los errores graves que encuentre y que el juez de Anthropic no haya visto se anotan en `eval/auditoria.md`.
+   - **Incidencias:** si un CLI falla dos veces en un capítulo, se anota en `eval/incidencias.md` y se pasa al siguiente.
 6. **Compilación de salida (`output/`):** A medida que se aprueban capítulos, ejecutar `python scripts/build_book.py` para regenerar automáticamente `output/resurreccion-tolstoi.pdf` y `output/resurreccion-tolstoi.epub` incorporando todos los capítulos presentes en `aprobadas/` en orden secuencial.
