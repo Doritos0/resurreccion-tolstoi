@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "typst>=0.15",
+# ]
+# ///
 """
 Compilador incremental de «Resurrección» (Lev Tolstói) a PDF y EPUB de lectura real.
 Lee todos los capítulos aprobados en `aprobadas/pXX-cYY.md` en orden secuencial,
 incorpora páginas preliminares editoriales (portadilla, portada, hoja legal, índice,
 portadas de parte y epígrafes originales de Tolstói) y genera:
-  - output/resurreccion-tolstoi.pdf  (via Chrome/Edge headless)
-  - output/resurreccion-tolstoi.epub (EPUB 3 válido con TOC y estilos de lectura)
+  - output/resurreccion-tolstoi.pdf  (via Typst, con notas reales al pie de página)
+  - output/resurreccion-tolstoi.epub (EPUB 3 válido con TOC y notas emergentes)
 """
 
 import datetime
 import html
 import json
-import os
 import re
-import subprocess
 import uuid
 import zipfile
 from pathlib import Path
+
+try:
+    import typst
+except ImportError as exc:
+    raise SystemExit(
+        "Falta el paquete 'typst'. Ejecuta el compilador con: uv run scripts/build_book.py"
+    ) from exc
 
 ROOT = Path(__file__).resolve().parent.parent
 APROBADAS_DIR = ROOT / "aprobadas"
@@ -92,17 +103,69 @@ def parse_chapter_md(path: Path):
     }
 
 
+NOTE_RE = re.compile(r"\s*\[N\. del T\.:\s*(.*?)\]")
+
+
 def md_inline_to_html(text: str) -> str:
-    """Convert minimal Markdown inline formatting (*italic*, **bold**, [N. del T.: ...]) to HTML."""
+    """Convert minimal Markdown inline formatting (*italic*, **bold**) to HTML."""
     escaped = html.escape(text)
     # Bold first, then italic
     escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"\*(.+?)\*", r"<em>\1</em>", escaped)
-    # Subtle styling for translator notes [N. del T.: ...]
-    escaped = re.sub(
-        r"(\[N\. del T\.:.*?\])", r'<span class="nt">\1</span>', escaped
-    )
     return escaped
+
+
+def render_blocks_with_footnotes(blocks: list[str], scope: str):
+    """Extract [N. del T.: ...] from blocks, replace with EPUB 3 noteref superscripts, and return (rendered_blocks, notes)."""
+    notes = []
+    rendered = []
+
+    def _collect(match: re.Match) -> str:
+        note_text = match.group(1).strip()
+        if note_text and note_text[-1] not in ".!?…":
+            note_text += "."
+        notes.append(note_text)
+        return f"@@FN_{len(notes)}@@"
+
+    def _make_ref(n: int) -> str:
+        return (
+            f'<a id="fnref-{scope}-{n}" href="#fn-{scope}-{n}" '
+            f'epub:type="noteref" role="doc-noteref" class="fn-ref"><sup>{n}</sup></a>'
+        )
+
+    for block in blocks:
+        tokenized = NOTE_RE.sub(_collect, block)
+        html_block = md_inline_to_html(tokenized)
+        html_block = re.sub(
+            r"@@FN_(\d+)@@",
+            lambda m: _make_ref(int(m.group(1))),
+            html_block,
+        )
+        rendered.append(html_block)
+
+    rendered_notes = [md_inline_to_html(n) for n in notes]
+    return rendered, rendered_notes
+
+
+def build_notes_html(notes: list[str], scope: str, css_class: str) -> str:
+    """Build EPUB 3 popup-compatible footnotes block using <aside epub:type='footnote'>."""
+    if not notes:
+        return ""
+    items = []
+    for idx, note_html in enumerate(notes, 1):
+        items.append(
+            f'<aside id="fn-{scope}-{idx}" epub:type="footnote" role="doc-footnote" class="footnote-item">'
+            f'<p><a href="#fnref-{scope}-{idx}" class="fn-num" role="doc-backlink">{idx}.</a> '
+            f'{note_html} '
+            f'<a href="#fnref-{scope}-{idx}" class="fn-back" role="doc-backlink" aria-label="Volver al texto">↩</a></p>'
+            f"</aside>"
+        )
+    return (
+        f'<section class="{css_class}" epub:type="footnotes" role="doc-endnotes">'
+        f'<h3 class="notes-title">Notas del traductor</h3>'
+        f'{"".join(items)}'
+        f"</section>"
+    )
 
 
 def load_approved_chapters():
@@ -112,25 +175,56 @@ def load_approved_chapters():
     return chapters
 
 
+def typst_str(text: str) -> str:
+    """Return a Typst string literal expression safe from any markup interpretation."""
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    return f'#"{escaped}"'
+
+
+def md_inline_to_typst(text: str) -> str:
+    """Convert minimal Markdown inline formatting (**bold**, *italic*) to Typst content."""
+    if not text:
+        return ""
+    out = []
+    pos = 0
+    # Match **bold** first, then *italic*
+    pattern = re.compile(r"\*\*(.+?)\*\*|\*(.+?)\*")
+    for m in pattern.finditer(text):
+        if m.start() > pos:
+            out.append(typst_str(text[pos : m.start()]))
+        if m.group(1) is not None:
+            out.append(f"#strong[{md_inline_to_typst(m.group(1))}]")
+        else:
+            out.append(f"#emph[{md_inline_to_typst(m.group(2))}]")
+        pos = m.end()
+    if pos < len(text):
+        out.append(typst_str(text[pos:]))
+    return "".join(out)
+
+
+def block_to_typst_with_footnotes(block: str) -> str:
+    """Convert a Markdown paragraph/epigraph to Typst, turning [N. del T.: ...] into native #footnote[...] calls."""
+    parts = []
+    pos = 0
+    for m in NOTE_RE.finditer(block):
+        if m.start() > pos:
+            parts.append(md_inline_to_typst(block[pos : m.start()]))
+        note_text = m.group(1).strip()
+        if note_text and note_text[-1] not in ".!?…":
+            note_text += "."
+        parts.append(f"#footnote[{md_inline_to_typst(note_text)}]")
+        pos = m.end()
+    if pos < len(block):
+        parts.append(md_inline_to_typst(block[pos:]))
+    return "".join(parts)
+
+
 def build_pdf(chapters, total_chapters: int, compile_date: str):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     approved_count = len(chapters)
+    pdf_path = OUTPUT_DIR / "resurreccion-tolstoi.pdf"
 
-    # Build TOC items
-    toc_items = []
-    seen_parts = set()
-    for ch in chapters:
-        p = ch["part"]
-        if p not in seen_parts:
-            seen_parts.add(p)
-            toc_items.append(
-                f'<li class="toc-part"><a href="#part-{p}">{PART_TITLES[p][0]}</a></li>'
-            )
-        toc_items.append(
-            f'<li class="toc-ch"><a href="#{ch["id"]}">Capítulo {ch["roman"]}</a></li>'
-        )
-
-    # Build body sections
+    # Build Typst body sections
     body_chunks = []
     current_part = None
     for ch in chapters:
@@ -138,365 +232,219 @@ def build_pdf(chapters, total_chapters: int, compile_date: str):
         if p != current_part:
             current_part = p
             pt_es, pt_ru = PART_TITLES.get(p, (f"PARTE {p}", ""))
-            epi_html = ""
+            epi_typst = ""
             if ch["epigraphs"]:
-                epi_ps = "\n".join(
-                    f'<p class="epigraph">{md_inline_to_html(e)}</p>'
+                epi_lines = "\n".join(
+                    f"  #block(below: 3.5mm)[{block_to_typst_with_footnotes(e)}]"
                     for e in ch["epigraphs"]
                 )
-                epi_html = f'<div class="epigraphs">{epi_ps}</div>'
+                epi_typst = f"""
+  #v(14mm)
+  #block(
+    width: 100%,
+    inset: (x: 6mm, y: 6mm),
+    stroke: (top: 0.5pt + rgb("#BBBBBB"), bottom: 0.5pt + rgb("#BBBBBB")),
+  )[
+    #set text(size: 9pt, style: "italic", fill: rgb("#2C2C2C"))
+    #set par(justify: false, leading: 0.58em, first-line-indent: 0pt)
+{epi_lines}
+  ]"""
+
             body_chunks.append(
                 f"""
-<section class="part-opener" id="part-{p}">
-  <div class="part-number">{pt_es}</div>
-  <div class="part-ru">{pt_ru}</div>
-  {epi_html}
-</section>
+#page(header: none, footer: none)[
+  #counter(footnote).update(0)
+  #v(28mm)
+  #align(center)[
+    #heading(level: 1, outlined: true, numbering: none)[{typst_str(pt_es)}]
+    #v(2mm)
+    #text(size: 10pt, style: "italic", fill: rgb("#666666"))[{typst_str(pt_ru)}]
+  ]{epi_typst}
+]
 """
             )
 
         # Render chapter
-        para_html_list = []
-        for idx, para in enumerate(ch["paragraphs"]):
-            cls = "first-para" if idx == 0 else ""
-            if para.startswith("—"):
-                cls = (cls + " dialog").strip()
-            cls_attr = f' class="{cls}"' if cls else ""
-            para_html_list.append(f"<p{cls_attr}>{md_inline_to_html(para)}</p>")
+        para_blocks = []
+        for idx, raw_para in enumerate(ch["paragraphs"]):
+            typst_para = block_to_typst_with_footnotes(raw_para)
+            if idx == 0:
+                para_blocks.append(f"#par(first-line-indent: 0pt)[{typst_para}]")
+            else:
+                para_blocks.append(typst_para)
 
+        chapter_heading_label = f"Capítulo {ch['roman']}"
         body_chunks.append(
             f"""
-<section class="chapter" id="{ch['id']}">
-  <h2 class="chapter-num">{html.escape(ch['roman'])}.</h2>
-  {"".join(para_html_list)}
-</section>
+#pagebreak(weak: true)
+#counter(footnote).update(0)
+#heading(level: 2, outlined: true, numbering: none)[{typst_str(chapter_heading_label)}] <{ch['id']}>
+
 """
+            + "\n\n".join(para_blocks)
+            + "\n"
         )
 
-    pdf_font_faces = "\n".join(
-        f"""  @font-face {{
-    font-family: "EB Garamond";
-    src: url("file:///{str(FONTS_DIR / fn).replace(chr(92), "/")}") format("truetype");
-    font-style: {style};
-    font-weight: {weight};
-  }}"""
-        for _, fn, style, weight in FONT_FILES
-        if (FONTS_DIR / fn).exists()
-    )
-
-    html_doc = f"""<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Resurrección — Lev Nikoláievich Tolstói</title>
-<style>
-{pdf_font_faces}
-  @page {{
-    size: 148mm 210mm; /* Formato libro A5 clásico */
-    margin: 20mm 18mm 21mm 20mm;
-    background-color: #F6F1E7; /* Papel blanco ahuesado */
-    @top-center {{
-      content: "LEV TOLSTÓI — RESURRECCIÓN";
-      font-family: "EB Garamond", "Georgia", serif;
-      font-size: 8pt;
-      letter-spacing: 1.4px;
-      color: #6B6358;
-    }}
-    @bottom-center {{
-      content: counter(page);
-      font-family: "EB Garamond", "Georgia", serif;
-      font-size: 9.5pt;
-      color: #4A443C;
-    }}
-  }}
-  @page coverpage {{
-    margin: 0;
-    background-color: transparent;
-    @top-center {{ content: none; }}
-    @bottom-center {{ content: none; }}
-  }}
-  @page frontmatter {{
-    @top-center {{ content: none; }}
-    @bottom-center {{ content: none; }}
-  }}
-  @page partpage {{
-    @top-center {{ content: none; }}
-    @bottom-center {{ content: none; }}
-  }}
-  .cover-page {{
-    page: coverpage;
-    page-break-after: always;
-    width: 148mm;
-    height: 210mm;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }}
-  .cover-page img {{
-    width: 148mm;
-    height: 210mm;
-    object-fit: cover;
-    display: block;
-  }}
-  html, body {{
-    background-color: #F6F1E7;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }}
-  body {{
-    font-family: "EB Garamond", "Georgia", "Palatino Linotype", serif;
-    font-size: 11pt;
-    line-height: 1.5;
-    color: #221F1B;
-    text-align: justify;
-    hyphens: auto;
-    margin: 0;
-  }}
-  .front-page {{
-    page: frontmatter;
-    page-break-after: always;
-  }}
-  .half-title {{
-    text-align: center;
-    padding-top: 58mm;
-  }}
-  .half-title h1 {{
-    font-size: 20pt;
-    font-weight: normal;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin: 0;
-  }}
-  .title-page {{
-    text-align: center;
-    padding-top: 38mm;
-  }}
-  .title-page .author {{
-    font-size: 12pt;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #333;
-    margin-bottom: 12mm;
-  }}
-  .title-page h1 {{
-    font-size: 26pt;
-    font-weight: normal;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin: 0 0 3mm 0;
-  }}
-  .title-page .orig-title {{
-    font-size: 12pt;
-    font-style: italic;
-    color: #555;
-    margin-bottom: 10mm;
-  }}
-  .title-page .rule {{
-    width: 32mm;
-    height: 0.6pt;
-    background: #888;
-    margin: 0 auto 10mm auto;
-  }}
-  .title-page .edition-desc {{
-    font-size: 9.5pt;
-    line-height: 1.5;
-    color: #333;
-    max-width: 92mm;
-    margin: 0 auto 38mm auto;
-  }}
-  .title-page .imprint {{
-    font-size: 8.5pt;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #555;
-  }}
-  .legal-page {{
-    padding-top: 26mm;
-    font-size: 8.3pt;
-    line-height: 1.55;
-    color: #333;
-    text-align: left;
-  }}
-  .legal-page h2 {{
-    font-size: 9.5pt;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin: 0 0 5mm 0;
-    border-bottom: 0.5pt solid #ccc;
-    padding-bottom: 2mm;
-  }}
-  .legal-page p {{
-    text-indent: 0;
-    margin: 0 0 3.2mm 0;
-  }}
-  .toc-page {{
-    padding-top: 12mm;
-  }}
-  .toc-page h2 {{
-    text-align: center;
-    font-size: 13pt;
-    font-weight: normal;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    margin: 0 0 8mm 0;
-  }}
-  .toc-list {{
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }}
-  .toc-part {{
-    font-size: 9.5pt;
-    font-weight: bold;
-    letter-spacing: 1.2px;
-    margin: 5mm 0 2mm 0;
-  }}
-  .toc-ch {{
-    font-size: 9.5pt;
-    margin: 1.5mm 0 1.5mm 6mm;
-  }}
-  .toc-list a {{
-    color: #1a1a1a;
-    text-decoration: none;
-  }}
-  .part-opener {{
-    page: partpage;
-    page-break-before: always;
-    page-break-after: always;
-    padding-top: 32mm;
-  }}
-  .part-number {{
-    text-align: center;
-    font-size: 16pt;
-    letter-spacing: 3px;
-    margin-bottom: 2mm;
-  }}
-  .part-ru {{
-    text-align: center;
-    font-size: 10pt;
-    font-style: italic;
-    color: #666;
-    margin-bottom: 16mm;
-  }}
-  .epigraphs {{
-    border-top: 0.5pt solid #bbb;
-    border-bottom: 0.5pt solid #bbb;
-    padding: 6mm 4mm;
-    margin: 0 6mm;
-  }}
-  .epigraph {{
-    text-indent: 0;
-    font-style: italic;
-    font-size: 9pt;
-    line-height: 1.48;
-    margin: 0 0 3.5mm 0;
-    text-align: left;
-    color: #2c2c2c;
-  }}
-  .epigraph:last-child {{
-    margin-bottom: 0;
-  }}
-  .chapter {{
-    page-break-before: always;
-  }}
-  h2.chapter-num {{
-    text-align: center;
-    font-size: 13pt;
-    font-weight: normal;
-    letter-spacing: 1.5px;
-    margin: 4mm 0 7mm 0;
-    page-break-after: avoid;
-  }}
-  p {{
-    margin: 0 0 1.4mm 0;
-    text-indent: 6mm;
-    orphans: 2;
-    widows: 2;
-  }}
-  p.first-para {{
-    text-indent: 0;
-  }}
-  span.nt {{
-    font-size: 8.5pt;
-    color: #444;
-    font-style: italic;
-  }}
-</style>
-</head>
-<body>
-{f'<section class="cover-page"><img src="file:///{str(COVER_PATH).replace(chr(92), "/")}" alt="Portada — Resurrección"/></section>' if COVER_PATH.exists() else ''}
-
-<section class="front-page half-title">
-  <h1>Resurrección</h1>
-</section>
-
-<section class="front-page title-page">
-  <div class="author">Lev Nikoláievich Tolstói</div>
-  <h1>Resurrección</h1>
-  <div class="orig-title">Воскресение (1889–1890, 1895–1896, 1898–1899)</div>
-  <div class="rule"></div>
-  <div class="edition-desc">
-    Traducción directa y literal del ruso al español sobre la edición crítica académica sin censura (<em>Polnoie sobranie sochineni</em>, Tomo 32), priorizando exactitud semántica y tiempos verbales por sobre la elegancia literaria.
-  </div>
-  <div class="imprint">Edición de estudio y cotejo · {compile_date[:4]}</div>
-</section>
-
-<section class="front-page legal-page">
-  <h2>Nota editorial y hoja legal</h2>
-  <p><strong>Título original:</strong> <em>Воскресение</em> (<em>Voskresénie</em>), novela redactada entre 1889–1890, 1895–1896 y 1898–1899, publicada originalmente en 1899.</p>
-  <p><strong>Autor:</strong> Lev Nikoláievich Tolstói (1828–1910). Obra en dominio público.</p>
-  <p><strong>Texto base crítico:</strong> Л. Н. Толстой, <em>Полное собрание сочинений в 90 томах</em> (Edición Académica Jubilar), Tomo 32: «Воскресение», bajo la redacción de N. K. Gudzi (Moscú: GIJL, 1933). Texto íntegro sin mutilaciones de la censura zarista, procedente del archivo académico digital oficial <em>tolstoy.ru/online/90/32/</em>.</p>
-  <p><strong>Criterio de traducción:</strong> Traducción directa del ruso al español elaborada mediante cotejo multi-modelo (Anthropic, OpenAI y Google) y revisión editorial estricta contra el original ruso. Se priorizan el significado exacto, la distinción de tiempos y aspectos verbales (imperfectivo/perfectivo), las repeticiones intencionales de Tolstói y un glosario terminológico fijo.</p>
-  <p><strong>Nota sobre páginas preliminares:</strong> Tolstói no incluyó prólogo ni dedicatoria en la edición definitiva de <em>Resurrección</em>; la novela abre directamente la Parte Primera con cuatro epígrafes evangélicos (Mateo XVIII, 21–22; Mateo VII, 3; Juan VIII, 7; Lucas VI, 40), conservados íntegramente en esta edición.</p>
-  <p><strong>Estado de compilación:</strong> Edición incremental en progreso — <strong>{approved_count} de {total_chapters} capítulos aprobados</strong>.</p>
-  <p><strong>Fecha de compilación:</strong> {compile_date}</p>
-</section>
-
-<section class="front-page toc-page">
-  <h2>Índice</h2>
-  <ul class="toc-list">
-    {"".join(toc_items)}
-  </ul>
-</section>
-
-{"".join(body_chunks)}
-
-</body>
-</html>
+    cover_block = ""
+    if COVER_PATH.exists():
+        cover_rel = "/" + COVER_PATH.relative_to(ROOT).as_posix()
+        cover_block = f"""
+#page(margin: 0pt, fill: none, header: none, footer: none)[
+  #image("{cover_rel}", width: 100%, height: 100%, fit: "cover")
+]
 """
 
-    tmp_html = OUTPUT_DIR / "_book_build_tmp.html"
-    pdf_path = OUTPUT_DIR / "resurreccion-tolstoi.pdf"
-    tmp_html.write_text(html_doc, encoding="utf-8")
+    typst_doc = f"""#set document(
+  title: "Resurrección",
+  author: "Lev Nikoláievich Tolstói",
+)
 
-    chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-    if not os.path.exists(chrome):
-        chrome = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+#set page(
+  width: 148mm,
+  height: 210mm,
+  margin: (top: 20mm, right: 18mm, bottom: 21mm, left: 20mm),
+  fill: rgb("#F6F1E7"),
+  header: align(center)[
+    #text(size: 8pt, tracking: 1.4pt, fill: rgb("#6B6358"))[LEV TOLSTÓI — RESURRECCIÓN]
+  ],
+  header-ascent: 30%,
+  footer: align(center)[
+    #context text(size: 9.5pt, fill: rgb("#4A443C"))[#counter(page).display()]
+  ],
+  footer-descent: 35%,
+)
 
-    cmd = [
-        chrome,
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
-        f"--print-to-pdf={pdf_path}",
-        "--no-pdf-header-footer",
-        "file:///" + str(tmp_html).replace("\\", "/"),
+#set text(
+  font: "EB Garamond",
+  size: 11pt,
+  fill: rgb("#221F1B"),
+  lang: "es",
+  hyphenate: true,
+)
+
+#set par(
+  justify: true,
+  leading: 0.62em,
+  spacing: 0.78em,
+  first-line-indent: (amount: 6mm, all: true),
+)
+
+#set footnote.entry(
+  separator: line(length: 34mm, stroke: 0.5pt + rgb("#B8B0A2")),
+  gap: 1.8mm,
+  clearance: 4.5mm,
+  indent: 0.6em,
+)
+#show footnote.entry: set text(size: 8.5pt, fill: rgb("#3A352E"), lang: "es", hyphenate: true)
+#show footnote.entry: set par(justify: true, leading: 0.48em, spacing: 0.45em, first-line-indent: 0pt)
+
+#show heading.where(level: 1): it => {{
+  text(size: 16pt, weight: "regular", tracking: 3pt, fill: rgb("#221F1B"))[#it.body]
+}}
+
+#show heading.where(level: 2): it => {{
+  let roman = it.body.text.replace("Capítulo ", "") + "."
+  block(above: 4mm, below: 7mm, sticky: true, width: 100%)[
+    #align(center)[
+      #text(size: 13pt, weight: "regular", tracking: 1.5pt, fill: rgb("#221F1B"))[#roman]
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+  ]
+}}
+
+#show outline.entry.where(level: 1): it => {{
+  v(4mm, weak: true)
+  link(it.element.location(), text(size: 9.5pt, weight: "bold", tracking: 1.2pt, fill: rgb("#1A1A1A"))[#it.body() #h(1fr) #it.page()])
+  v(1.2mm, weak: true)
+}}
+
+#show outline.entry.where(level: 2): it => {{
+  pad(left: 6mm, top: 0.8mm, bottom: 0.8mm)[
+    #link(it.element.location(), text(size: 9.5pt, fill: rgb("#1A1A1A"))[#it.body() #box(width: 1fr, repeat(text(fill: rgb("#9E9589"))[ .])) #h(1.5mm) #it.page()])
+  ]
+}}
+{cover_block}
+#page(header: none, footer: none)[
+  #v(58mm)
+  #align(center)[
+    #text(size: 20pt, weight: "regular", tracking: 4pt)[RESURRECCIÓN]
+  ]
+]
+
+#page(header: none, footer: none)[
+  #v(36mm)
+  #align(center)[
+    #text(size: 12pt, tracking: 2.5pt, fill: rgb("#333333"))[LEV NIKOLÁIEVICH TOLSTÓI]
+    #v(10mm)
+    #text(size: 26pt, weight: "regular", tracking: 4pt)[RESURRECCIÓN]
+    #v(2mm)
+    #text(size: 12pt, style: "italic", fill: rgb("#555555"))[Воскресение (1889–1890, 1895–1896, 1898–1899)]
+    #v(8mm)
+    #line(length: 32mm, stroke: 0.6pt + rgb("#888888"))
+    #v(8mm)
+    #box(width: 92mm)[
+      #set par(justify: false, leading: 0.62em, first-line-indent: 0pt)
+      #set text(size: 9.5pt, fill: rgb("#333333"))
+      Traducción directa y literal del ruso al español sobre la edición crítica académica sin censura (#emph[Polnoie sobranie sochineni], Tomo 32), priorizando exactitud semántica y tiempos verbales por sobre la elegancia literaria.
+    ]
+    #v(34mm)
+    #text(size: 8.5pt, tracking: 1.5pt, fill: rgb("#555555"))[EDICIÓN DE ESTUDIO Y COTEJO · {compile_date[:4]}]
+  ]
+]
+
+#page(header: none, footer: none)[
+  #set text(size: 8.3pt, fill: rgb("#333333"))
+  #set par(justify: false, leading: 0.65em, spacing: 3.2mm, first-line-indent: 0pt)
+  #v(24mm)
+  #block(width: 100%, below: 5mm, inset: (bottom: 2mm), stroke: (bottom: 0.5pt + rgb("#CCCCCC")))[
+    #text(size: 9.5pt, weight: "bold", tracking: 1pt)[NOTA EDITORIAL Y HOJA LEGAL]
+  ]
+  #strong[Título original:] #emph[Воскресение] (#emph[Voskresénie]), novela redactada entre 1889–1890, 1895–1896 y 1898–1899, publicada originalmente en 1899.
+
+  #strong[Autor:] Lev Nikoláievich Tolstói (1828–1910). Obra en dominio público.
+
+  #strong[Texto base crítico:] Л. Н. Толстой, #emph[Полное собрание сочинений в 90 томах] (Edición Académica Jubilar), Tomo 32: «Воскресение», bajo la redacción de N. K. Gudzi (Moscú: GIJL, 1933). Texto íntegro sin mutilaciones de la censura zarista, procedente del archivo académico digital oficial #emph[tolstoy.ru/online/90/32/].
+
+  #strong[Criterio de traducción:] Traducción directa del ruso al español elaborada mediante cotejo multi-modelo (Anthropic, OpenAI y Google) y revisión editorial estricta contra el original ruso. Se priorizan el significado exacto, la distinción de tiempos y aspectos verbales (imperfectivo/perfectivo), las repeticiones intencionales de Tolstói y un glosario terminológico fijo.
+
+  #strong[Nota sobre páginas preliminares:] Tolstói no incluyó prólogo ni dedicatoria en la edición definitiva de #emph[Resurrección]#";" la novela abre directamente la Parte Primera con cuatro epígrafes evangélicos (Mateo XVIII, 21–22; Mateo VII, 3; Juan VIII, 7; Lucas VI, 40), conservados íntegramente en esta edición.
+
+  #strong[Estado de compilación:] Edición incremental en progreso — #strong[{approved_count} de {total_chapters} capítulos aprobados].
+
+  #strong[Fecha de compilación:] {compile_date}
+]
+
+#page(header: none, footer: none)[
+  #v(10mm)
+  #align(center)[
+    #text(size: 13pt, weight: "regular", tracking: 2.5pt)[ÍNDICE]
+  ]
+  #v(6mm)
+  #outline(title: none, depth: 2)
+]
+{"".join(body_chunks)}
+"""
+
+    tmp_typ = OUTPUT_DIR / "_book_build_tmp.typ"
+    tmp_typ.write_text(typst_doc, encoding="utf-8")
     try:
-        tmp_html.unlink()
-    except OSError:
-        pass
-    if res.returncode != 0:
-        raise RuntimeError(f"PDF build failed: {res.stderr}")
+        typst.compile(
+            str(tmp_typ),
+            output=str(pdf_path),
+            root=str(ROOT),
+            font_paths=[str(FONTS_DIR)],
+        )
+    finally:
+        try:
+            tmp_typ.unlink()
+        except OSError:
+            pass
     return pdf_path
 
 
 def xhtml_wrap(title: str, body_html: str) -> str:
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es" lang="es">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="es" lang="es">
 <head>
   <meta charset="utf-8"/>
   <title>{html.escape(title)}</title>
@@ -558,7 +506,54 @@ body {
 h2.chapter-num { text-align: center; font-size: 1.3em; font-weight: normal; letter-spacing: 0.1em; margin: 1.2em 0 1.4em 0; }
 p { text-indent: 1.4em; margin: 0 0 0.4em 0; }
 p.first-para { text-indent: 0; }
-span.nt { font-size: 0.88em; font-style: italic; color: #444; }
+a.fn-ref {
+  text-decoration: none;
+  color: #5C5347;
+}
+a.fn-ref sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  padding-left: 0.08em;
+}
+.chapter-notes, .epigraph-notes {
+  margin-top: 1.8em;
+  padding-top: 0.8em;
+  border-top: 1px solid #bbb;
+  font-size: 0.88em;
+  line-height: 1.45;
+  color: #3A352E;
+  text-align: left;
+}
+.notes-title {
+  font-size: 0.85em;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B6358;
+  margin: 0 0 0.6em 0;
+  text-indent: 0;
+}
+aside.footnote-item {
+  margin: 0 0 0.55em 0;
+}
+aside.footnote-item p {
+  text-indent: 0;
+  margin: 0;
+  text-align: justify;
+}
+a.fn-num {
+  text-decoration: none;
+  color: #5C5347;
+  font-weight: bold;
+  margin-right: 0.2em;
+}
+a.fn-back {
+  text-decoration: none;
+  color: #6B6358;
+  font-size: 0.85em;
+  margin-left: 0.25em;
+}
 """
 
     files = {}
@@ -640,29 +635,43 @@ span.nt { font-size: 0.88em; font-style: italic; color: #444; }
             current_part = p
             pt_es, pt_ru = PART_TITLES.get(p, (f"PARTE {p}", ""))
             epi_html = ""
+            epi_notes_html = ""
             if ch["epigraphs"]:
+                epi_rendered, epi_notes = render_blocks_with_footnotes(
+                    ch["epigraphs"], f"part-{p}"
+                )
                 epi_ps = "\n".join(
-                    f'<p class="epigraph">{md_inline_to_html(e)}</p>'
-                    for e in ch["epigraphs"]
+                    f'<p class="epigraph">{e}</p>' for e in epi_rendered
                 )
                 epi_html = f'<div class="epigraphs">{epi_ps}</div>'
+                epi_notes_html = build_notes_html(
+                    epi_notes, f"part-{p}", "epigraph-notes"
+                )
             add_doc(
                 f"part-{p}",
                 f"part-{p:02d}.xhtml",
                 pt_es.title(),
-                f'<div class="part-opener"><h1>{pt_es}</h1><div class="ru">{pt_ru}</div>{epi_html}</div>',
+                f'<div class="part-opener"><h1>{pt_es}</h1><div class="ru">{pt_ru}</div>{epi_html}{epi_notes_html}</div>',
             )
 
+        rendered_paras, ch_notes = render_blocks_with_footnotes(
+            ch["paragraphs"], ch["id"]
+        )
         paras_html = []
-        for idx, para in enumerate(ch["paragraphs"]):
+        for idx, para_html in enumerate(rendered_paras):
             cls = ' class="first-para"' if idx == 0 else ""
-            paras_html.append(f"<p{cls}>{md_inline_to_html(para)}</p>")
+            paras_html.append(f"<p{cls}>{para_html}</p>")
+        notes_html = build_notes_html(
+            ch_notes, ch["id"], "chapter-notes"
+        )
 
         add_doc(
             ch["id"],
             f"{ch['id']}.xhtml",
             f"Parte {p} — Capítulo {ch['roman']}",
-            f'<h2 class="chapter-num">{html.escape(ch["roman"])}.</h2>\n' + "\n".join(paras_html),
+            f'<h2 class="chapter-num">{html.escape(ch["roman"])}.</h2>\n'
+            + "\n".join(paras_html)
+            + ("\n" + notes_html if notes_html else ""),
         )
 
     # EPUB 3 Navigation document
