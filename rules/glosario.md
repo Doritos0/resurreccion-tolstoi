@@ -33,3 +33,4 @@ Tabla obligatoria de correspondencias léxicas entre el ruso original (*Воск
 | **председатель** | presidente | p01-c06 | Presidente del tribunal. |
 | **судья** | juez | p01-c09 |  |
 | **член** | miembro del tribunal | p01-c06 | *член суда*; no «vocal» ni «magistrado». |
+| **pince-nez** | quevedos | p01-c07 | En plural (*los quevedos*); en primera aparición añadir nota al pie explicando que en el original aparece en francés (*pince-nez*) y qué son. |
