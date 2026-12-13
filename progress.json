@@ -11,7 +11,7 @@
   "summary": {
     "total_chapters": 129,
     "translated_anthropic": 9,
-    "translated_openai": 14,
+    "translated_openai": 15,
     "translated_google": 9,
     "reviewed": 12,
     "approved": 12
@@ -241,7 +241,7 @@
       "status": "pending",
       "translations": {
         "anthropic": false,
-        "openai": false,
+        "openai": true,
         "google": false
       },
       "reviewed": false,
